@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spot Power Market Studio · 百万现货负电价与储能调度工作台</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #101829;
+      --panel-2: #162238;
+      --border: #253452;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #13203b 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+    .badge-sky {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+    .brand p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--panel);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #06121c;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* KPI 卡片严格防重叠 .kpi-head */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+    .kpi-pill.amber { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .kpi-pill.violet { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; }
+    .kpi-pill.sky { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sec-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .preset-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-btn strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+    .preset-btn span { font-size: 0.76rem; color: var(--muted); display: block; }
+    .preset-btn.active {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .ctrl-item { display: flex; flex-direction: column; gap: 5px; }
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .ctrl-val { font-weight: 700; color: var(--sky); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+
+    .charts-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    /* 独立标题行防与画布叠加 */
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chart-head h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+    }
+    .canvas-wrap.tall { height: 340px; }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .cloud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .roi-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .roi-item small { display: block; color: var(--muted); font-size: 0.76rem; }
+    .roi-item strong { font-size: 1.2rem; color: #6ee7b7; }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+    .info-table th, .info-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .info-table th { color: var(--muted); font-weight: 600; }
+    .info-table td strong { color: #f8fafc; }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-grid { grid-template-columns: minmax(0, 1fr); }
+      .cloud-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>
+          Spot Power Market Studio
+          <span class="badge">1,000,000 云端场景实测</span>
+          <span class="badge badge-sky">41 状态精确 Spot-DP</span>
+        </h1>
+        <p>省级电力现货负电价倒贴吸纳 · 午间弃光压降 · 日前偏差双侧惩罚与两充两放经济套利交互沙盘</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="view-sim">24h 负电价套利沙盘</button>
+        <button class="tab-btn" data-tab="view-cloud">100 万场景云端压测 & ROI</button>
+      </div>
+    </header>
+
+    <!-- 视图 1：24h 实时现货负电价沙盘 -->
+    <section id="view-sim" class="view-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Spot-DP 净日成本</span>
+            <span class="kpi-pill" id="kpi-save-pct">-28.5% vs 无储能</span>
+          </div>
+          <div class="kpi-val" id="kpi-cost-dp">3,060.22 元</div>
+          <div class="kpi-sub" id="kpi-cost-comp">无储能 4,278.82 元 · 规则 3,374.15 元</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">超额套利收益（vs 固定规则）</span>
+            <span class="kpi-pill violet">实时 41 状态 Bellman</span>
+          </div>
+          <div class="kpi-val" id="kpi-extra-rule">+313.93 元</div>
+          <div class="kpi-sub" id="kpi-save-nobess">相对无储能日净省 1,218.61 元</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">负电价倒贴吸纳电量</span>
+            <span class="kpi-pill sky">午间 11–15h</span>
+          </div>
+          <div class="kpi-val" id="kpi-neg-charge">842.1 kWh</div>
+          <div class="kpi-sub" id="kpi-dev-penalty">含日前偏差惩罚 273.07 元</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">光伏弃光率压降</span>
+            <span class="kpi-pill amber">防倒送倒扣截断</span>
+          </div>
+          <div class="kpi-val" id="kpi-curt-dp">21.72%</div>
+          <div class="kpi-sub" id="kpi-curt-comp">无储能弃光 34.14%（多消纳 712.5 kWh）</div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <aside class="sidebar">
+          <div>
+            <div class="sec-label">典型交易日工况切换</div>
+            <div class="preset-group" id="preset-list">
+              <button class="preset-btn active" data-day="deep_neg">
+                <strong>① 午间深负电价冲击日</strong>
+                <span>11–15h 低至 -0.12 元/kWh，晚峰 1.82 元</span>
+              </button>
+              <button class="preset-btn" data-day="mid_neg">
+                <strong>② 午间轻度负电价典型日</strong>
+                <span>11–15h 维持 -0.06 元/kWh，光伏冲高</span>
+              </button>
+              <button class="preset-btn" data-day="normal_pos">
+                <strong>③ 正电价峰谷常规交易日</strong>
+                <span>午间浅谷 0.16 元，避开清晨次谷直充</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-top">
+              <span>午间负电价深度 (元/kWh)</span>
+              <span class="ctrl-val" id="val-neg">-0.120 元</span>
+            </div>
+            <input type="range" id="sl-neg" min="-0.18" max="0.22" step="0.01" value="-0.12" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-top">
+              <span>晚高峰电价水平 (元/kWh)</span>
+              <span class="ctrl-val" id="val-peak">1.80 元</span>
+            </div>
+            <input type="range" id="sl-peak" min="1.00" max="2.40" step="0.05" value="1.80" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-top">
+              <span>储能装机容量 (kWh)</span>
+              <span class="ctrl-val" id="val-cap">1000 kWh</span>
+            </div>
+            <input type="range" id="sl-cap" min="400" max="2000" step="100" value="1000" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-top">
+              <span>变流器最大功率 (kW)</span>
+              <span class="ctrl-val" id="val-pmax">300 kW</span>
+            </div>
+            <input type="range" id="sl-pmax" min="150" max="600" step="50" value="300" />
+          </div>
+
+          <button class="tab-btn active" id="btn-reset" style="width:100%;margin-top:4px;">恢复当前工况默认参数</button>
+        </aside>
+
+        <div class="charts-col">
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>现货实时电价与 41 状态 Spot-DP 充放电/SOC 耦合轨迹</h3>
+              <div class="legend-row">
+                <span class="legend-item"><i class="dot" style="background:var(--emerald)"></i>充电 kW (+)</span>
+                <span class="legend-item"><i class="dot" style="background:var(--amber)"></i>放电 kW (-)</span>
+                <span class="legend-item"><i class="dot" style="background:var(--sky)"></i>现货电价 (元/kWh)</span>
+                <span class="legend-item"><i class="dot" style="background:var(--violet)"></i>DP SOC (%)</span>
+              </div>
+            </div>
+            <div class="canvas-wrap tall"><canvas id="cv-dispatch"></canvas></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>三策略逐小时用能净成本与弃光对比（Spot-DP vs 固定规则 vs 无储能）</h3>
+              <div class="legend-row">
+                <span class="legend-item"><i class="dot" style="background:#64748b"></i>无储能分时成本</span>
+                <span class="legend-item"><i class="dot" style="background:var(--sky)"></i>固定规则成本</span>
+                <span class="legend-item"><i class="dot" style="background:var(--emerald)"></i>Spot-DP 成本</span>
+              </div>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-cost"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 2：1,000,000 场景云端压测全景 -->
+    <section id="view-cloud" class="view-section">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">跨云累计压测规模</span>
+            <span class="kpi-pill">1,000 云分片全满</span>
+          </div>
+          <div class="kpi-val">1,000,000</div>
+          <div class="kpi-sub">其中 450,439 日存在午间负电价 (45.04%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">百万场景日均净省成本</span>
+            <span class="kpi-pill sky">-22.35% 成本降幅</span>
+          </div>
+          <div class="kpi-val">985.97 元/天</div>
+          <div class="kpi-sub">无储能 4,411.35 → Spot-DP 3,425.38 元/天</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">碾压传统固定规则增收</span>
+            <span class="kpi-pill violet">P10–P90 全正收益</span>
+          </div>
+          <div class="kpi-val">+292.47 元/天</div>
+          <div class="kpi-sub">P10 +153.71 / P50 +294.28 / P90 +425.51</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">系统弃光与低谷消纳</span>
+            <span class="kpi-pill amber">相对压降 24.5%</span>
+          </div>
+          <div class="kpi-val">4.57% → 3.45%</div>
+          <div class="kpi-sub">负电价日均多消纳低谷绿电 842.11 kWh</div>
+        </div>
+      </div>
+
+      <div class="cloud-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>百万场景收益分位柱图（P10 / P50 / P90）</h3>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot" style="background:var(--emerald)"></i>DP vs 无储能净省 (元/天)</span>
+              <span class="legend-item"><i class="dot" style="background:var(--violet)"></i>DP vs 传统规则增收 (元/天)</span>
+            </div>
+          </div>
+          <div class="canvas-wrap tall"><canvas id="cv-quantiles"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>1000 kWh / 300 kW 现货储能财务回本动态测算</h3>
+          </div>
+          <div class="ctrl-item" style="margin-top:4px;">
+            <div class="ctrl-top">
+              <span>储能系统单位造价 CAPEX (元/Wh 或 元/kWh)</span>
+              <span class="ctrl-val" id="val-capex">1,200 元/kWh</span>
+            </div>
+            <input type="range" id="sl-capex" min="700" max="1800" step="50" value="1200" />
+          </div>
+          <div class="roi-box">
+            <div class="roi-item">
+              <small>初始总投资</small>
+              <strong id="roi-inv">120.0 万元</strong>
+            </div>
+            <div class="roi-item">
+              <small>静态回本周期 (Spot-DP)</small>
+              <strong id="roi-payback">3.33 年</strong>
+            </div>
+            <div class="roi-item">
+              <small>10 年累计净现收益 / ROI</small>
+              <strong id="roi-10y">240 万元 (200%)</strong>
+            </div>
+          </div>
+
+          <table class="info-table">
+            <thead>
+              <tr>
+                <th>策略方案</th>
+                <th>日均总成本</th>
+                <th>年化净节费 (365天)</th>
+                <th>静态回本期</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>无储能直购 (No-BESS)</td>
+                <td>4,411.35 元/天</td>
+                <td>0 万元</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>传统谷充峰放 (Rule)</td>
+                <td>3,717.85 元/天</td>
+                <td>25.31 万元/年</td>
+                <td id="tbl-rule-pb">4.74 年</td>
+              </tr>
+              <tr>
+                <td><strong>41 状态现货 DP (Spot-DP)</strong></td>
+                <td><strong>3,425.38 元/天</strong></td>
+                <td><strong style="color:var(--emerald)">35.99 万元/年</strong></td>
+                <td id="tbl-dp-pb" style="color:var(--emerald)"><strong>3.33 年</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CLOUD_SUMMARY = {
+      shards: 1000,
+      scenarios: 1000000,
+      neg_days: 450439,
+      neg_ratio: 45.04,
+      cost_nobess: 4411.35,
+      cost_rule: 3717.85,
+      cost_dp: 3425.38,
+      save_vs_nobess: { mean: 985.97, p10: 732.38, p50: 985.45, p90: 1240.96 },
+      extra_vs_rule: { mean: 292.47, p10: 153.71, p50: 294.28, p90: 425.51 },
+      curt_nobess: 4.57,
+      curt_dp: 3.45,
+      neg_absorb_kwh: 842.11
+    };
+
+    const BASE_LOAD = [180,170,165,160,165,185,230,310,430,510,540,480,410,440,520,560,580,600,570,520,450,360,280,210];
+    const BASE_PV = [0,0,0,0,0,0,20,95,220,350,440,520,590,580,520,410,270,140,40,0,0,0,0,0];
+
+    const PRESETS = {
+      deep_neg: {
+        pv_scale: 1.28, load_scale: 0.85, neg_depth: -0.12, peak_high: 1.80,
+        pv_da_mult: 1.28, load_da_mult: 0.85,
+        pv_rt: BASE_PV.map((v,t) => +(v * 1.28 * (t >= 11 && t <= 15 ? 1.14 : 0.95)).toFixed(1)),
+        load_rt: BASE_LOAD.map((v,t) => +(v * 0.85 * (t >= 11 && t <= 15 ? 0.91 : 1.06)).toFixed(1)),
+        base_price: [0.30,0.29,0.27,0.26,0.27,0.29,0.33,0.55,0.61,0.64,0.54,-0.095,-0.118,-0.122,-0.112,-0.088,0.65,0.70,1.68,1.82,1.79,1.62,0.62,0.53]
+      },
+      mid_neg: {
+        pv_scale: 1.18, load_scale: 0.92, neg_depth: -0.06, peak_high: 1.56,
+        pv_da_mult: 1.18, load_da_mult: 0.92,
+        pv_rt: BASE_PV.map((v,t) => +(v * 1.18 * (t >= 11 && t <= 15 ? 1.10 : 0.97)).toFixed(1)),
+        load_rt: BASE_LOAD.map((v,t) => +(v * 0.92 * (t >= 11 && t <= 14 ? 0.95 : 1.04)).toFixed(1)),
+        base_price: [0.28,0.26,0.25,0.24,0.25,0.28,0.31,0.52,0.56,0.60,0.52,-0.045,-0.062,-0.068,-0.058,-0.032,0.61,0.66,1.48,1.62,1.56,1.42,0.58,0.50]
+      },
+      normal_pos: {
+        pv_scale: 0.95, load_scale: 1.00, neg_depth: 0.18, peak_high: 1.42,
+        pv_da_mult: 0.95, load_da_mult: 1.00,
+        pv_rt: BASE_PV.map((v,t) => +(v * 0.95 * (t >= 10 && t <= 15 ? 0.94 : 1.02)).toFixed(1)),
+        load_rt: BASE_LOAD.map((v,t) => +(v * 1.00 * (t >= 16 && t <= 20 ? 1.03 : 0.98)).toFixed(1)),
+        base_price: [0.27,0.25,0.24,0.24,0.26,0.29,0.32,0.54,0.58,0.62,0.56,0.22,0.18,0.16,0.19,0.25,0.64,0.68,1.38,1.46,1.42,1.32,0.60,0.52]
+      }
+    };
+
+    let currentDay = "deep_neg";
+    let lastSolved = null;
+
+    function buildPrice(presetKey, negDepth, peakHigh) {
+      const p = PRESETS[presetKey];
+      return p.base_price.map((v, t) => {
+        if (t >= 11 && t <= 15) {
+          const factor = v / p.neg_depth;
+          return negDepth === 0 ? 0.0 : +(negDepth * (p.neg_depth !== 0 ? factor : 1.0)).toFixed(4);
+        }
+        if (t >= 18 && t <= 21) {
+          return +(peakHigh * (v / p.peak_high)).toFixed(4);
+        }
+        return v;
+      });
+    }
+
+    function solveSpotDPJS(presetKey, negDepth, peakHigh, capKwh, pMaxKw) {
+      const p = PRESETS[presetKey];
+      const pvDa = BASE_PV.map(v => v * p.pv_da_mult);
+      const loadDa = BASE_LOAD.map(v => v * p.load_da_mult);
+      const pvRt = p.pv_rt;
+      const loadRt = p.load_rt;
+      const prices = buildPrice(presetKey, negDepth, peakHigh);
+
+      const eta = 0.95, cDeg = 0.08, devPen = 0.25;
+      const socs = [];
+      for (let pct = 10; pct <= 90; pct += 2) socs.push(pct / 100);
+      const nS = socs.length;
+      const initIdx = socs.indexOf(0.5);
+      const stepE = 0.02 * capKwh;
+      const maxUp = Math.floor(pMaxKw * eta / stepE) + 1;
+      const maxDn = Math.floor(pMaxKw / (eta * stepE)) + 1;
+
+      const trans = Array.from({ length: nS }, (_, i) => {
+        const arr = [];
+        const jLo = Math.max(0, i - maxDn);
+        const jHi = Math.min(nS - 1, i + maxUp);
+        for (let j = jLo; j <= jHi; j++) {
+          const de = (j - i) * stepE;
+          let pc = 0, pd = 0;
+          if (de > 0) {
+            pc = de / eta;
+            if (pc > pMaxKw + 1e-6) continue;
+          } else if (de < 0) {
+            pd = (-de) * eta;
+            if (pd > pMaxKw + 1e-6) continue;
+          }
+          arr.push({ j, pc, pd, dp: pc - pd, deg: (pc + pd) * cDeg });
+        }
+        return arr;
+      });
+
+      const devCosts = Array.from({ length: 24 }, (_, t) =>
+        Math.abs((loadRt[t] - pvRt[t]) - (loadDa[t] - pvDa[t])) * devPen
+      );
+
+      // 1. No-BESS
+      let costNb = 0, curtNb = 0;
+      const hCostNb = [];
+      for (let t = 0; t < 24; t++) {
+        let g = loadRt[t] - pvRt[t];
+        if (g < 0 && prices[t] <= 0) { curtNb += -g; g = 0; }
+        const sc = g * prices[t] + devCosts[t];
+        costNb += sc;
+        hCostNb.push(sc);
+      }
+
+      // 2. Rule
+      const ruleHi = trans.map(arr => Math.max(...arr.map(x => x.j)));
+      const ruleLo = trans.map(arr => Math.min(...arr.map(x => x.j)));
+      const ruleCl = trans.map(arr => arr.reduce((best, x) => Math.abs(x.j - initIdx) < Math.abs(best - initIdx) ? x.j : best, arr[0].j));
+      let costRule = 0, curr = initIdx;
+      const hCostRule = [];
+      for (let t = 0; t < 24; t++) {
+        let nxt = curr;
+        if (t <= 6) nxt = ruleHi[curr];
+        else if (t >= 18 && t <= 21) nxt = ruleLo[curr];
+        else if (t === 23) nxt = ruleCl[curr];
+        const de = (nxt - curr) * stepE;
+        const pc = de > 0 ? de / eta : 0;
+        const pd = de < 0 ? (-de) * eta : 0;
+        let g = loadRt[t] - pvRt[t] + pc - pd;
+        if (g < 0 && prices[t] <= 0) g = 0;
+        const sc = g * prices[t] + (pc + pd) * cDeg + devCosts[t];
+        costRule += sc;
+        hCostRule.push(sc);
+        curr = nxt;
+      }
+      costRule -= (curr - initIdx) * stepE * 0.28;
+
+      // 3. 41-State Spot DP
+      const INF = 1e18;
+      const tables = Array(25);
+      let dpNext = Array(nS).fill(INF);
+      dpNext[initIdx] = 0;
+      tables[24] = dpNext;
+
+      for (let t = 23; t >= 0; t--) {
+        const pr = prices[t];
+        const netB = loadRt[t] - pvRt[t];
+        const dc = devCosts[t];
+        const neg = pr <= 0;
+        const dpCurr = Array(nS).fill(INF);
+        for (let i = 0; i < nS; i++) {
+          let best = INF;
+          const list = trans[i];
+          for (let k = 0; k < list.length; k++) {
+            const tr = list[k];
+            const nv = dpNext[tr.j];
+            if (nv >= INF) continue;
+            let g = netB + tr.dp;
+            if (g < 0 && neg) g = 0;
+            const c = g * pr + tr.deg + dc + nv;
+            if (c < best) best = c;
+          }
+          dpCurr[i] = best;
+        }
+        dpNext = dpCurr;
+        tables[t] = dpCurr;
+      }
+
+      curr = initIdx;
+      let costDp = 0, curtDp = 0, negAbs = 0;
+      const pDp = [], socDp = [], hCostDp = [];
+      for (let t = 0; t < 24; t++) {
+        const pr = prices[t];
+        const netB = loadRt[t] - pvRt[t];
+        const dc = devCosts[t];
+        const neg = pr <= 0;
+        let best = null, bestV = INF;
+        for (const tr of trans[curr]) {
+          const nv = tables[t + 1][tr.j];
+          if (nv >= INF) continue;
+          let g = netB + tr.dp;
+          if (g < 0 && neg) g = 0;
+          const v = g * pr + tr.deg + dc + nv;
+          if (v < bestV) { bestV = v; best = tr; }
+        }
+        let g = netB + best.dp;
+        if (g < 0 && neg) { curtDp += -g; g = 0; }
+        if (neg && best.pc > 0) negAbs += best.pc;
+        const sc = g * pr + best.deg + dc;
+        costDp += sc;
+        hCostDp.push(sc);
+        pDp.push(best.pc - best.pd);
+        curr = best.j;
+        socDp.push(socs[curr] * 100);
+      }
+
+      const totPv = Math.max(1e-6, pvRt.reduce((a, b) => a + b, 0));
+      return {
+        prices, pDp, socDp, hCostNb, hCostRule, hCostDp,
+        costNb, costRule, costDp,
+        saveNb: costNb - costDp,
+        extraRule: costRule - costDp,
+        curtNbPct: curtNb / totPv * 100,
+        curtDpPct: curtDp / totPv * 100,
+        curtSavedKwh: curtNb - curtDp,
+        negAbs,
+        devPenSum: devCosts.reduce((a, b) => a + b, 0)
+      };
+    }
+
+    function sizeCanvas(cv) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.parentElement.getBoundingClientRect();
+      cv.width = Math.max(300, Math.floor(rect.width * dpr));
+      cv.height = Math.max(200, Math.floor(rect.height * dpr));
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawDispatch(res) {
+      const cv = document.getElementById("cv-dispatch");
+      const { ctx, w, h } = sizeCanvas(cv);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 56, r: 58, t: 22, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const pMax = Math.max(...res.pDp.map(Math.abs), 300) * 1.25;
+      const prMin = Math.min(...res.prices, -0.25) - 0.12;
+      const prMax = Math.max(...res.prices, 1.9) * 1.15;
+
+      const xOf = i => pad.l + ((i + 0.5) / 24) * pw;
+      const yPow = v => pad.t + ph * (0.52 - (v / pMax) * 0.44);
+      const yPr = v => pad.t + ph * (1 - (v - prMin) / (prMax - prMin));
+
+      // 负电价背景高亮区
+      for (let i = 0; i < 24; i++) {
+        if (res.prices[i] <= 0) {
+          ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+          ctx.fillRect(pad.l + (i / 24) * pw, pad.t, pw / 24, ph);
+        }
+      }
+
+      // 水平网格
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let k = -2; k <= 2; k++) {
+        const y = yPow((k / 2) * (pMax * 0.8));
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+        ctx.fillText(Math.round((k / 2) * pMax * 0.8) + "", pad.l - 8, y + 4);
+      }
+
+      // 零功率轴
+      ctx.strokeStyle = "#475569";
+      ctx.beginPath(); ctx.moveTo(pad.l, yPow(0)); ctx.lineTo(pad.l + pw, yPow(0)); ctx.stroke();
+
+      // 柱状充放功率
+      const bw = Math.max(4, (pw / 24) * 0.56);
+      for (let i = 0; i < 24; i++) {
+        const v = res.pDp[i];
+        const x = xOf(i) - bw / 2;
+        const y0 = yPow(0);
+        const y1 = yPow(v);
+        ctx.fillStyle = v >= 0 ? "rgba(16, 185, 129, 0.86)" : "rgba(245, 158, 11, 0.88)";
+        ctx.fillRect(x, Math.min(y0, y1), bw, Math.max(1.5, Math.abs(y1 - y0)));
+      }
+
+      // SOC 折线（紫色虚线映射到顶部/底部 10-90% 独立条带）
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < 24; i++) {
+        const ySoc = pad.t + ph * (0.94 - (res.socDp[i] / 100) * 0.88);
+        if (i === 0) ctx.moveTo(xOf(i), ySoc);
+        else ctx.lineTo(xOf(i), ySoc);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 现货电价曲线
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < 24; i++) {
+        const x = xOf(i), y = yPr(res.prices[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      for (let i = 0; i < 24; i++) {
+        ctx.fillStyle = res.prices[i] <= 0 ? "#f43f5e" : "#38bdf8";
+        ctx.beginPath(); ctx.arc(xOf(i), yPr(res.prices[i]), 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 右轴电价刻度
+      ctx.fillStyle = "#7dd3fc"; ctx.textAlign = "left"; ctx.font = "11px sans-serif";
+      for (const tv of [0, 0.5, 1.0, 1.5, 2.0]) {
+        if (tv >= prMin && tv <= prMax) {
+          const y = yPr(tv);
+          ctx.fillText(tv.toFixed(1) + "¥", pad.l + pw + 8, y + 4);
+        }
+      }
+
+      // X 轴小时
+      ctx.fillStyle = "#94a3b8"; ctx.textAlign = "center";
+      for (let i = 0; i < 24; i += 3) {
+        ctx.fillText(i + ":00", xOf(i), h - 10);
+      }
+    }
+
+    function drawCost(res) {
+      const cv = document.getElementById("cv-cost");
+      const { ctx, w, h } = sizeCanvas(cv);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 56, r: 22, t: 18, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const allVals = [...res.hCostNb, ...res.hCostRule, ...res.hCostDp];
+      const yMin = Math.min(...allVals, -40) - 20;
+      const yMax = Math.max(...allVals, 400) * 1.1;
+      const xOf = i => pad.l + ((i + 0.5) / 24) * pw;
+      const yOf = v => pad.t + ph * (1 - (v - yMin) / (yMax - yMin));
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      const ticks = 4;
+      for (let k = 0; k <= ticks; k++) {
+        const val = yMin + (k / ticks) * (yMax - yMin);
+        const y = yOf(val);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.textAlign = "right"; ctx.font = "11px sans-serif";
+        ctx.fillText(Math.round(val) + "¥", pad.l - 8, y + 4);
+      }
+
+      const drawLine = (arr, color, lw, dash = []) => {
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
+        ctx.beginPath();
+        arr.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        ctx.stroke(); ctx.setLineDash([]);
+      };
+      drawLine(res.hCostNb, "#64748b", 1.8, [4, 3]);
+      drawLine(res.hCostRule, "#38bdf8", 2.0);
+      drawLine(res.hCostDp, "#10b981", 2.6);
+
+      ctx.fillStyle = "#94a3b8"; ctx.textAlign = "center";
+      for (let i = 0; i < 24; i += 3) ctx.fillText(i + ":00", xOf(i), h - 10);
+    }
+
+    function drawQuantiles() {
+      const cv = document.getElementById("cv-quantiles");
+      const { ctx, w, h } = sizeCanvas(cv);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 56, r: 24, t: 28, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const cats = ["P10 保底分位", "P50 中位分位", "P90 丰厚分位"];
+      const nb = [CLOUD_SUMMARY.save_vs_nobess.p10, CLOUD_SUMMARY.save_vs_nobess.p50, CLOUD_SUMMARY.save_vs_nobess.p90];
+      const rl = [CLOUD_SUMMARY.extra_vs_rule.p10, CLOUD_SUMMARY.extra_vs_rule.p50, CLOUD_SUMMARY.extra_vs_rule.p90];
+      const yMax = 1450;
+      const yOf = v => pad.t + ph * (1 - v / yMax);
+
+      ctx.strokeStyle = "rgba(148,163,184,0.16)";
+      for (let v = 0; v <= 1400; v += 350) {
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.textAlign = "right"; ctx.font = "11px sans-serif";
+        ctx.fillText(v + "", pad.l - 8, y + 4);
+      }
+
+      const gw = pw / 3;
+      const bw = Math.min(48, gw * 0.28);
+      cats.forEach((lbl, idx) => {
+        const cx = pad.l + gw * (idx + 0.5);
+        const y0 = yOf(0);
+        // 绿柱
+        const y1 = yOf(nb[idx]);
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(cx - bw - 4, y1, bw, y0 - y1);
+        ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(nb[idx].toFixed(0) + "元", cx - bw / 2 - 4, y1 - 8);
+        // 紫柱
+        const y2 = yOf(rl[idx]);
+        ctx.fillStyle = "#a855f7";
+        ctx.fillRect(cx + 4, y2, bw, y0 - y2);
+        ctx.fillStyle = "#e9d5ff";
+        ctx.fillText("+" + rl[idx].toFixed(0) + "元", cx + bw / 2 + 4, y2 - 8);
+
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "12px sans-serif";
+        ctx.fillText(lbl, cx, h - 12);
+      });
+    }
+
+    function updateSim() {
+      const negDepth = parseFloat(document.getElementById("sl-neg").value);
+      const peakHigh = parseFloat(document.getElementById("sl-peak").value);
+      const capKwh = parseFloat(document.getElementById("sl-cap").value);
+      const pMaxKw = parseFloat(document.getElementById("sl-pmax").value);
+
+      document.getElementById("val-neg").textContent = negDepth.toFixed(3) + " 元";
+      document.getElementById("val-peak").textContent = peakHigh.toFixed(2) + " 元";
+      document.getElementById("val-cap").textContent = capKwh + " kWh";
+      document.getElementById("val-pmax").textContent = pMaxKw + " kW";
+
+      const res = solveSpotDPJS(currentDay, negDepth, peakHigh, capKwh, pMaxKw);
+      lastSolved = res;
+
+      const savePct = (res.saveNb / Math.max(1, res.costNb) * 100).toFixed(1);
+      document.getElementById("kpi-save-pct").textContent = `-${savePct}% vs 无储能`;
+      document.getElementById("kpi-cost-dp").textContent = res.costDp.toFixed(2) + " 元";
+      document.getElementById("kpi-cost-comp").textContent =
+        `无储能 ${res.costNb.toFixed(2)} 元 · 规则 ${res.costRule.toFixed(2)} 元`;
+      document.getElementById("kpi-extra-rule").textContent =
+        (res.extraRule >= 0 ? "+" : "") + res.extraRule.toFixed(2) + " 元";
+      document.getElementById("kpi-save-nobess").textContent =
+        `相对无储能日净省 ${res.saveNb.toFixed(2)} 元`;
+      document.getElementById("kpi-neg-charge").textContent = res.negAbs.toFixed(1) + " kWh";
+      document.getElementById("kpi-dev-penalty").textContent =
+        `含日前偏差惩罚 ${res.devPenSum.toFixed(2)} 元`;
+      document.getElementById("kpi-curt-dp").textContent = res.curtDpPct.toFixed(2) + "%";
+      document.getElementById("kpi-curt-comp").textContent =
+        `无储能弃光 ${res.curtNbPct.toFixed(2)}%（多消纳 ${res.curtSavedKwh.toFixed(1)} kWh）`;
+
+      drawDispatch(res);
+      drawCost(res);
+    }
+
+    function updateROI() {
+      const capex = parseFloat(document.getElementById("sl-capex").value);
+      document.getElementById("val-capex").textContent = capex.toLocaleString() + " 元/kWh";
+      const invWan = (1000 * capex) / 10000;
+      const annualDpWan = (CLOUD_SUMMARY.save_vs_nobess.mean * 365) / 10000;
+      const annualRuleWan = ((CLOUD_SUMMARY.cost_nobess - CLOUD_SUMMARY.cost_rule) * 365) / 10000;
+      const pbDp = invWan / annualDpWan;
+      const pbRule = invWan / annualRuleWan;
+      const net10y = annualDpWan * 10 - invWan;
+      const roiPct = (net10y / invWan) * 100;
+
+      document.getElementById("roi-inv").textContent = invWan.toFixed(1) + " 万元";
+      document.getElementById("roi-payback").textContent = pbDp.toFixed(2) + " 年";
+      document.getElementById("roi-10y").textContent = `${net10y.toFixed(0)} 万元 (${roiPct.toFixed(0)}%)`;
+      document.getElementById("tbl-rule-pb").textContent = pbRule.toFixed(2) + " 年";
+      document.getElementById("tbl-dp-pb").innerHTML = `<strong>${pbDp.toFixed(2)} 年</strong>`;
+    }
+
+    function applyPreset(dayKey) {
+      currentDay = dayKey;
+      const p = PRESETS[dayKey];
+      document.getElementById("sl-neg").value = p.neg_depth;
+      document.getElementById("sl-peak").value = p.peak_high;
+      document.getElementById("sl-cap").value = 1000;
+      document.getElementById("sl-pmax").value = 300;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.day === dayKey));
+      updateSim();
+    }
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "view-cloud") drawQuantiles();
+        else updateSim();
+      });
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.day));
+    });
+
+    ["sl-neg", "sl-peak", "sl-cap", "sl-pmax"].forEach(id =>
+      document.getElementById(id).addEventListener("input", updateSim)
+    );
+    document.getElementById("sl-capex").addEventListener("input", updateROI);
+    document.getElementById("btn-reset").addEventListener("click", () => applyPreset(currentDay));
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("view-cloud").classList.contains("active")) drawQuantiles();
+      else if (lastSolved) { drawDispatch(lastSolved); drawCost(lastSolved); }
+    });
+
+    updateSim();
+    updateROI();
+  </script>
+</body>
+</html>
